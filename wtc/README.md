@@ -6,9 +6,16 @@ Claude Code, in its own tmux window, in one command.
 ## `wtc` — worktree + Claude + lazygit in a named tmux window
 
 ```sh
-wtc <branch> [-- <task>...]
+wtc [-b <base>] <branch> [-- <task>...]
 wtc feat/login -- 'Fix GH #322'
+wtc -b @ feat/login-tests -- 'Add tests'   # fork from the branch you're in
 ```
+
+New branches fork from the default branch (`main`) unless you pass
+`-b/--base`. The value goes straight to `wt switch --base`, so its shortcuts
+work: `@` = the branch of the worktree you ran `wtc` from, `^` = default
+branch, `pr:N` = a PR's head, or any branch name. `--base` only applies when
+the worktree is created; if it already exists, `wtc` warns and ignores it.
 
 Opens a new tmux window in the current session, **named after the branch**, and
 sets up a worktrunk worktree two ways, side by side:
@@ -29,8 +36,8 @@ worktree.
 
 ### How the worktree is set up
 
-The worktree is **created once up front** (`wt switch --create <branch> --no-cd`,
-which is a no-op if it already exists), then each pane runs
+The worktree is **created once up front** (`wt switch --create <branch> --no-cd
+[--base <base>]`, skipped if it already exists), then each pane runs
 `wt switch <branch> -x <tool>`. This means:
 
 - **worktrunk owns the `cd`** into the worktree — `wtc` never reconstructs the
